@@ -20,7 +20,10 @@ FROM registry.access.redhat.com/ubi9/python-311:latest AS builder
 USER 0
 WORKDIR /build
 
-# Build arg: set to "1" to include sentence-transformers (adds ~500MB)
+# Build arg controls embedding backend:
+#   0       — base install, no ML (fast-path heuristic only)
+#   1       — sentence-transformers + PyTorch (~500MB, local CPU embeddings)
+#   remote  — numpy only (~30MB, remote embedding endpoint via Ollama/OpenAI)
 ARG INSTALL_SEMANTIC=0
 
 # Layer 1: Install dependencies only (cached unless pyproject.toml changes)
@@ -29,6 +32,8 @@ RUN mkdir -p src/semantic_claw_router && \
     echo '__version__ = "0.0.0"' > src/semantic_claw_router/__init__.py && \
     if [ "$INSTALL_SEMANTIC" = "1" ]; then \
       pip install --no-cache-dir --prefix=/opt/app-root ".[semantic]"; \
+    elif [ "$INSTALL_SEMANTIC" = "remote" ]; then \
+      pip install --no-cache-dir --prefix=/opt/app-root ".[remote]"; \
     else \
       pip install --no-cache-dir --prefix=/opt/app-root .; \
     fi
