@@ -52,12 +52,19 @@ class SemanticClassifierConfig:
     threshold), this classifier uses sentence embeddings to compare the
     request against pre-defined anchor prompts for each complexity tier.
 
-    Requires: ``pip install semantic-claw-router[semantic]``
+    Supports two embedding backends:
+    - **Local** (default): Uses ``sentence-transformers`` for in-process inference.
+      Requires: ``pip install semantic-claw-router[semantic]``
+    - **Remote**: Calls an external embedding API (Ollama, OpenAI-compatible).
+      Requires: ``pip install semantic-claw-router[remote]``
+      Set ``embedding_endpoint`` to enable.
     """
 
     enabled: bool = True
     model_name: str = "all-MiniLM-L6-v2"
     top_k: int = 3  # Average top-k anchor similarities per tier
+    embedding_endpoint: str | None = None  # e.g. "http://ollama:11434"
+    embedding_api_format: str = "ollama"  # "ollama" or "openai"
     anchors: dict[str, list[str]] = field(default_factory=lambda: {
         "SIMPLE": [
             "What is the capital of France?",
