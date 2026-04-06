@@ -155,7 +155,7 @@ class _SemanticClassifierSingleton:
             payload = {"model": config.model_name, "input": texts}
             resp = self._http_client.post(url, json=payload)
             resp.raise_for_status()
-            data = resp.json()["data"]
+            data = sorted(resp.json()["data"], key=lambda d: d["index"])
             return [d["embedding"] for d in data]
 
     # ── Classification ──────────────────────────────────────────────

@@ -279,6 +279,8 @@ class RouterConfig:
                 "model_name", "all-MiniLM-L6-v2"
             )
             config.semantic_classifier.top_k = sc.get("top_k", 3)
+            config.semantic_classifier.embedding_endpoint = sc.get("embedding_endpoint")
+            config.semantic_classifier.embedding_api_format = sc.get("embedding_api_format", "ollama")
             if "anchors" in sc:
                 config.semantic_classifier.anchors.update(sc["anchors"])
 
